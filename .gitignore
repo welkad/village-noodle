@@ -1,0 +1,17 @@
+# macOS files
+.DS_Store
+
+# Python/Django
+__pycache__/
+*.pyc
+venv/
+env/
+.env
+db.sqlite3
+media/
+
+# React/Node
+node_modules/
+npm-debug.log*
+build/
+dist/
