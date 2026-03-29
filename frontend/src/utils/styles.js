@@ -82,7 +82,8 @@ export const TOOLTIP_ARROW = `
 `;
 
 export const TOOLTIP_BOX = `
-    hidden flex opacity-0
+    invisible flex opacity-0
+    md:group-hover/item:visible
     md:group-hover/item:opacity-100
     md:group-data-[expanded=true]/sidebar:hidden
     transition-opacity duration-150
