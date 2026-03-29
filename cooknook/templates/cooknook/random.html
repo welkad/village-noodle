@@ -1,0 +1,44 @@
+{# templates/cooknook/random.html #}
+{% extends "cooknook/layout.html" %}
+{% load static %}
+
+{% block title %}
+    The Cook Nook : Random
+{% endblock %}
+
+{% block body %}
+
+<div class="tab-content w-100">
+    <div class="tab-pane fade show active" id="random">
+        <h2 class="mb-3">Random Recipes</h2>
+    </div>
+
+    <div class="recipe-grid"
+        id="recipe-list-container"
+        hx-get="{% url 'random_recipe' %}"
+        hx-trigger="load">
+        {% include 'cooknook/recipes/_recipe_items.html' %}
+    </div>
+
+    <div class="d-flex gap-2 mt-3 align-items-center">
+        <!-- Return Button -->
+        <a href="{% url 'index' %}"
+            class="btn btn-outline-secondary rounded-0">
+            <i class="bi bi-arrow-left"></i>
+            <span class="ms-1">Return</span>
+        </a>
+        <!-- Fetch Button -->
+        <button class="btn btn-primary rounded-0"
+            hx-get="{% url 'random_recipe' %}"
+            hx-target="#recipe-list-container"
+            hx-include="[name='exclude']">
+            Fetch Another
+        </button>
+    </div>
+
+</div>
+
+{% endblock %}
+{% block script%}
+    <script src="{% static 'cooknook/index.js' %}"></script>
+{% endblock %}

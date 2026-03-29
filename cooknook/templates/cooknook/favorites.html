@@ -1,0 +1,28 @@
+{# templates/cooknook/favorites.html #}
+{% extends "cooknook/layout.html" %}
+{% load static %}
+{% load tz %}
+
+{% block title %}
+    The Cook Nook : Favorites
+{% endblock %}
+
+{% block body %}
+    <h2 class="mb-3">Recipes liked by {{ request.user.username }}</h2>
+
+    <!-- RECIPES LIST -->
+    <div id="recipe-list-container">
+        {% if page_obj.object_list %}
+            {% include 'cooknook/recipes/_recipe_list_wrapper.html' %}
+        {% else %}
+            <div class="alert alert-info rounded-0">
+                You haven't liked any recipes yet.
+                <a href="{% url 'index' %}">Find some recipes</a> to like!
+            </div>
+        {% endif %}
+    </div>
+
+{% endblock %}
+{% block script%}
+    <script src="{% static 'cooknook/index.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{# templates/cooknook/index.html #}
+{% extends "cooknook/layout.html" %}
+{% load static %}
+
+{% block title %}
+    The Cook Nook : Home
+{% endblock %}
+
+{% block body %}
+
+<div class="tab-content w-100">
+    <div class="tab-pane fade show active" id="home">
+        <h2 class="mb-4">Explore Recipes</h2>
+
+       <div id="recipe-list-container" class="recipe-grid mt-2">
+            {% include 'cooknook/recipes/_recipe_items.html' %}
+       </div>
+
+    </div>
+</div>
+
+{% endblock %}
+{% block script%}
+    <script src="{% static 'cooknook/index.js' %}"></script>
+{% endblock %}
+

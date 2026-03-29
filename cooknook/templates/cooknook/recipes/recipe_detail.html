@@ -1,0 +1,375 @@
+{# templates/cooknook/recipes/recipe_detail.html #}
+{% extends "cooknook/layout.html" %}
+{% load static %}
+{% load time_filters %}
+{% load recipe_extras %}
+
+{% block title %}
+    The Cook Nook : Recipe
+{% endblock %}
+
+{% block body %}
+<div class="row">
+    <!-- LEFT-SIDE SECTION A : IMAGE / BADGES / META -->
+    <div class="col-md-5 recipe-print-header">
+        <!-- Header for PRINT VIEW only -->
+        <div class="d-none d-print-block mb-4">
+            <h2>The Cook Nook : Print Recipe</h2>
+            <hr>
+        </div>
+        <!-- PHOTO -->
+        {% if recipe.image %}
+            <img src="{{ recipe.image.url }}"
+                class="img-fluid rounded shadow-sm mb-3 recipe-detail-img"
+                alt="{{ recipe.title }}">
+        {% elif MEDIA_URL %}
+            <img src="{{ MEDIA_URL }}recipe_images/no_image_available.png"
+                class="img-fluid rounded shadow-sm mb-3 recipe-detail-img"
+                alt="Default Recipe Image">
+        {% endif %}
+        <!-- INFO -->
+        <div class="card border-0 bg-light mb-3">
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col">
+                        <strong>Prep</strong><br>{{ recipe.prep_time_minutes }}m
+                    </div>
+                    <div class="col border-start">
+                        <strong>Cook</strong><br>{{ recipe.cook_time_minutes }}m
+                    </div>
+                    <div class="col border-start">
+                        <strong>Serves</strong><br>{{ recipe.servings }}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- BADGES -->
+        <div class="mb-3 d-flex align-items-center justify-content-center gap-2 d-print-none">
+            <span class="badge bg-primary rounded-0 align-middle py-2">Level : {{ recipe.get_difficulty_display }}</span>
+            <span class="badge bg-secondary rounded-0 align-middle py-2">Course : {{ recipe.get_course_type_display }}</span>
+            {% for restriction in recipe.restrictions.all %}
+                <span class="badge bg-info text-dark rounded-0 align-middle py-2">Diet : {{ restriction.name }}</span>
+            {% empty %}
+            {% endfor %}
+        </div>
+        <!-- SHARE / COMMENT / LIKE BUTTONS -->
+        <div class="d-flex align-items-center justify-content-center gap-3 mb-4 py-3 d-print-none">
+            <!-- Share Button -->
+            <button class="btn btn-outline-primary rounded-circle d-flex align-items-center justify-content-center"
+                    style="width: 40px; height: 40px; background: transparent !important; color: #0d6efd !important;"
+                    onclick="shareRecipe('{{ recipe.title|escapejs }}', '{% url 'recipe_detail' recipe.id %}')"
+                    data-bs-toggle="tooltip"
+                    title="Share Recipe">
+                <i class="bi bi-share" style="font-size: 1rem;"></i>
+            </button>
+            <!-- View Comments Button -->
+            <a href="#comment-section"
+                class="btn btn-outline-primary rounded-circle d-flex align-items-center justify-content-center"
+                style="width: 40px; height: 40px; background: transparent !important; color: #0d6efd !important;"
+                title="View Comments"
+                data-bs-toggle="tooltip">
+                    <i class="bi bi-chat-dots" style="font-size: 1.1rem;"></i>
+            </a>
+            <!-- Like Button -->
+            <div class="d-flex align-items-center gap-2">
+                {% if user.is_authenticated and recipe.user != user %}
+                    {% with is_liked=recipe|user_liked:user %}
+                    <button class="like-btn btn btn-outline-danger rounded-circle d-flex align-items-center justify-content-center"
+                            data-recipe-id="{{ recipe.id }}"
+                            data-is-liked="{{ is_liked|yesno:'true,false' }}"
+                            data-bs-toggle="tooltip"
+                            title="{% if is_liked %}Unlike{% else %}Like{% endif %}"
+                            style="width: 40px; height: 40px; background: transparent !important; color: #dc3545 !important;">
+                        <i class="bi {% if is_liked %}bi-heart-fill{% else %}bi-heart{% endif %}"
+                        id="like-icon-{{ recipe.id }}"
+                        style="font-size: 1.1rem;"></i>
+                    </button>
+                    {% endwith %}
+                {% else %}
+                    <span class="d-inline-block"
+                        data-bs-toggle="tooltip"
+                        tabindex="0"
+                        title="{% if not user.is_authenticated %}Login to Like{% else %}You cannot like your own recipe{% endif %}">
+                        <div class="btn btn-outline-secondary rounded-circle disabled d-flex align-items-center justify-content-center"
+                            style="width: 40px; height: 40px; opacity: 0.5; pointer-events: none;">
+                            <i class="bi bi-heart" style="font-size: 1rem;"></i>
+                        </div>
+                    </span>
+                {% endif %}
+                <!-- Like Count -->
+                <span class="text-secondary fw-bold fs-5" id="like-count-{{ recipe.id }}">
+                    {{ recipe.likes.count }}
+                </span>
+            </div>
+        </div>
+    </div> <!-- END OF SECTION A -->
+
+    <!-- RIGHT-SIDE SECTION B : TITLE + COMMENTS -->
+    <!-- TITLE -->
+    <div class="col-md-7">
+        <!-- Recipe Title -->
+        <h2 class="display-6 fw-bold">{{ recipe.title }}</h2>
+        <!-- Recipe Author -->
+        <p class="text-muted">
+            <i class="bi bi-person-circle"></i> Shared by
+                <a href="{% url 'profile' username=recipe.user.username %}" style="text-decoration: none;">
+                    <strong>{{ recipe.user.username }}</strong>
+                </a>
+                <span class="mx-2">|</span>
+            <!-- Recipe Date -->
+            <i class="bi bi-calendar3"></i> {{ recipe.created_on|date:"M d, Y" }}
+        </p>
+        <!-- Recipe Description -->
+        {% if recipe.description %}
+            <p class="lead fst-italic text-secondary">"{{ recipe.description }}"</p>
+        {% endif %}
+
+    <!-- COMMENTS SECTION-->
+    <div id="comment-section" class="mt-4 d-print-none">
+        <!-- Number of Comments -->
+        <h4 class="mb-3">
+            <i class="bi bi-chat-dots"></i>
+            Comments <small class="text-muted">({{ comments.count }})</small>
+        </h4>
+
+        {% for comment in comments %}
+        <div class="card mb-3 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <!-- Comment Author -->
+                    <strong class="text-primary">
+                        <a href="{% url 'profile' username=comment.author.username %}" style="text-decoration: none;">
+                            @{{ comment.author.username }}
+                        </a>
+                    </strong>
+                    <div class="d-flex align-items-center gap-2">
+                        <!-- Comment Added OR Updated date/time -->
+                        <small class="text-muted">
+                        {% if comment.updated_on %}
+                            {{ comment.updated_on|smart_time }}
+                            <span
+                                data-bs-toggle="tooltip"
+                                data-bs-title="Original: {{ comment.created_on|smart_time }}">
+                                    [edited]
+                            </span>
+                        {% else %}
+                            {{ comment.created_on|smart_time }}
+                        {% endif %}
+                        </small>
+                        <!-- Edit or Delete Comment (if author) -->
+                        {% if user == comment.author %}
+                        <div class="dropdown comment-action-btn d-inline-block"
+                            data-bs-toggle="tooltip"
+                            data-bs-title="Edit/Delete Comment">
+                            <!-- Dropdown button -->
+                            <button class="btn btn-link btn-sm text-muted p-0"
+                                    type="button"
+                                    aria-expanded="false"
+                                    data-bs-toggle="dropdown">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <!-- Dropdown menu -->
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'recipe_detail' recipe_id=recipe.id %}?edit={{ comment.id }}#comment-section">
+                                    <i class="bi bi-pencil me-2"></i>Edit</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger"
+                                    href="#"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteComment{{ comment.id }}">
+                                        <i class="bi bi-trash me-2"></i>Delete
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <!-- Comment Deletion Modal -->
+                            <div class="modal fade" id="deleteComment{{ comment.id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Delete Comment?</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body text-start">
+                                        Are you sure you want to delete your comment: <br>
+                                        <em class="text-muted">"{{ comment.body|truncatechars:50 }}"</em>?
+                                    </div>
+                                    <div class="modal-footer border-0">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <form action="{% url 'delete_comment' comment.id %}" method="post">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-danger">Delete</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <p class="card-text">{{ comment.body }}</p>
+            </div>
+        </div>
+        {% empty %}
+            <p class="text-muted">No comments yet. Be the first to share your thoughts!</p>
+        {% endfor %}
+        </div>
+
+        {% if user.is_authenticated %}
+        <div class="card mt-3 border-0 bg-light d-print-none">
+            <div class="card-body">
+                {% if edit_comment %}  <!-- EDIT COMMENT (if author )-->
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Edit your comment</h5>
+                        <a href="{% url 'recipe_detail' recipe_id=recipe.id %}"
+                            class="bi bi-x-square text-danger fs-5 text-decoration-none"
+                            aria-label="Cancel"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="left"
+                            data-bs-title="Cancel editing">
+                        </a>
+                    </div>
+                {% else %}
+                    <h5>Leave a comment</h5>
+                {% endif  %}
+                <!-- Update or Post Comment -->
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        {{ comment_form.body }}
+                    </div>
+                    <button type="submit" class="btn btn-primary rounded-0 px-4">
+                        {% if edit_comment %}Update Comment{% else %}Post Comment{% endif %}
+                    </button>
+                    {% if edit_comment %}
+                        <a href="{% url 'recipe_detail' recipe_id=recipe.id %}" class="btn btn-secondary rounded-0 px-4">Cancel</a>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+        {% else %}
+            <p class="d-print-none"><a href="{% url 'login' %}" style="text-decoration: none;"><strong>Log in</strong></a> to join the converstation.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- INGREDIENTS -->
+    <div class="col-md-5 print-ingredients">
+        <h3 class="h4">
+            <i class="bi bi-list-check"></i> Ingredients
+        </h3>
+        <div class="bg-white p-3 border-start border-4 border-primary shadow-sm mb-4">
+            <ul class="list-unstyled mb-0 dynamic-columns" id="ingredients-list">
+                {% for line in recipe.ingredients.splitlines %}
+                    {% if line.strip %}
+                    <li class="form-check py-1">
+                        <input class="form-check-input" type="checkbox" id="check-{{ forloop.counter }}">
+                        <label class="form-check-label ms-2" for="check-{{ forloop.counter }}">
+                            {{ line }}
+                        </label>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <!-- INSTRUCTIONS -->
+    <div class="col-md-7 print-instructions">
+        <h3 class="h4">
+            <i class="bi bi-book"></i> Instructions
+        </h3>
+        <div class="bg-white p-3 border-start">
+            <ol class="list-group list-group-numbered list-group-flush">
+                {% for step in recipe.instructions.splitlines %}
+                    {% if step.strip %}
+                    <li class="list-group-item d-flex justify-content-between align-items-start border-0">
+                        <div class="ms-2 me-auto">
+                            {{ step }}
+                        </div>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+</div>
+<!--- FULL-WIDTH ACTION BUTTONS -->
+<div class="row my-4 d-print-none">
+    <div class="col-12 text-center">
+        <div class="d-flex flex-wrap gap-3 mt-0 align-items-center justify-content-center">
+            <!-- Return Button -->
+            <button type="button" title="Return" class="btn btn-outline-secondary custom-mobile-btn rounded-0"
+                onclick="window.location.href='{% url 'index' %}'"
+                data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Return">
+                <i class="bi bi-arrow-left"></i>
+                <span class="btn-text">Return</span>
+            </button>
+            <!-- Print Button -->
+            <button type="button" title="Print" class="btn btn-outline-success custom-mobile-btn rounded-0" onclick="window.print()"
+                data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Print Recipe">
+                <i class="bi bi-printer"></i>
+                <span class="btn-text">
+                    Print<span class="d-none d-xxl-inline"> Recipe</span>
+                </span>
+            </button>
+            <!-- Email Button -->
+            <a href="mailto:?subject=Check out this recipe: {{ recipe.title }}&body=I thought you might like this recipe: {{ recipe.title }}.%0D%0A%0D%0AYou can view it here: {{ request.build_absolute_uri }}"
+                class="btn btn-outline-info custom-mobile-btn rounded-0" title="Email"
+                data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Email Recipe">
+                <i class="bi bi-envelope"></i>
+                <span class="btn-text">
+                    Email<span class="d-none d-xxl-inline"> Recipe</span>
+                </span>
+            </a>
+            <!-- Edit Button -->
+            {% if recipe.user == user %}
+            <a href="{% url 'edit_recipe' recipe.id %}" class="btn btn-outline-dark custom-mobile-btn rounded-0" title="Edit"
+                data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Edit Recipe">
+                <i class="bi bi-pencil"></i>
+                <span class="btn-text">
+                    Edit<span class="d-none d-xxl-inline"> Recipe</span>
+                </span>
+            </a>
+            <!-- Delete Button -->
+            <span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="Delete Recipe">
+                <button type="button" class="btn btn-outline-danger custom-mobile-btn rounded-0" title="Delete"
+                    data-bs-toggle="modal" data-bs-target="#deleteModal">
+                    <i class="bi bi-trash"></i>
+                    <span class="btn-text">
+                        Delete<span class="d-none d-xxl-inline"> Recipe</span>
+                    </span>
+                </button>
+            </span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<!--- END OF FULL-WIDTH ACTION BUTTONS -->
+
+<!-- DELETE RECIPE MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Confirm Deletion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete <strong>"{{ recipe.title }}"</strong>? This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{% url 'delete_recipe' recipe.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete Permanently</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+{% block script%}
+    <script src="{% static 'cooknook/index.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,67 @@
+{# templates/cooknook/profile.html #}
+{% extends "cooknook/layout.html" %}
+{% load static %}
+{% load tz %}
+
+{% block title %}
+    The Cook Nook : Profile
+{% endblock %}
+
+{% block body %}
+    <h2>Profile page for {{ profile_owner.username }}</h2>
+
+    <!-- Profile Stats Container -->
+    <div class="profile-stats-container mb-3">
+        <!-- # of recipes posted -->
+        <div class="stat-item">
+            Recipes: <strong>{{ recipes_count }}</strong>
+        </div>
+        <!-- # of Users followed -->
+        <div class="stat-item">
+            Following: <strong>{{ following_count }}</strong>
+        </div>
+        <!-- # of Followers -->
+        <div class="stat-item">
+            Followers: <strong id="followers-count">{{ followers_count }}</strong>
+        </div>
+    </div>
+
+    {% if request.user.is_authenticated %}
+        {% if is_own_profile %}
+        <!-- ADD NEW RECIPE -->
+        <a href="{% url 'add_new' %}"
+            class="btn btn-success mb-3 rounded-0">
+            + Add New Recipe
+        </a>
+        {% else %}
+        <!-- FOLLOW/UNFOLLOW button -->
+        <div class="follow-button-container mb-4">
+            <button
+                id="follow-toggle-btn"
+                data-username="{{ profile_owner.username }}"
+                data-following="{{ user_is_following|yesno:'true,false' }}"
+                class="btn {% if user_is_following %}btn-secondary{% else %}btn-primary{% endif %} rounded-0"
+            >
+            {% if is_following %}Unfollow{% else %}Follow{% endif %}
+            </button>
+        </div>
+        {% endif %}
+    {% endif %}
+
+    <!-- RECIPES -->
+    <h3 class="mb-3">Recipes by {{ profile_owner.username }}</h3>
+
+    <div id="recipe-list-container" class="recipe-grid mt-2">
+        {% include 'cooknook/recipes/_recipe_items.html' %}
+    </div>
+
+    <!-- Return Button -->
+    <button type="button" title="Return" class="btn btn-outline-secondary custom-mobile-btn rounded-0 mt-3" onclick="history.back()">
+        <i class="bi bi-arrow-left"></i>
+        <span class="btn-text">Return</span>
+    </button>
+
+{% endblock %}
+{% block script%}
+    <script src="{% static 'cooknook/index.js' %}"></script>
+{% endblock %}

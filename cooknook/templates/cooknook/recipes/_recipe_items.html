@@ -1,0 +1,143 @@
+{# templates/cooknook/recipes/_recipe_items.html #}
+{% load static %}
+{% load humanize %}
+{% load recipe_extras %}
+{% load time_filters %}
+
+{% if page_obj %}
+    {% for recipe in page_obj %}
+    <div class="card recipe-item" data-recipe-id="{{ recipe.id }}">
+        <!-- IMAGE -->
+        <div class="recipe-card-img-container">
+            <a href="{% url 'recipe_detail' recipe_id=recipe.id %}">
+                <img src="{% if recipe.image %}{{ recipe.image.url }}{% else %}/media/recipe_images/no_image_available.png{% endif %}"
+                    class="card-img-top recipe-thumbnail" alt="{{ recipe.title }}">
+            </a>
+        </div>
+        <!-- RECIPE -->
+        <div class="card-body">
+            <h5 class="card-title">{{ recipe.title }}</h5>
+            <p class="card-text text-muted">Posted by
+                {% if request.user != recipe.user and not request.resolver_match.url_name == 'profile' %}
+                    <a href="{% url 'profile' username=recipe.user.username %}" style="text-decoration: none;">
+                {% endif %}
+                    <strong>{{ recipe.user.username }}</strong>
+                </a>
+                • {{ recipe.created_on|smart_time|truncatewords:3 }}
+            </p>
+            {% if recipe.description %}
+                <p class="card-text">{{ recipe.description|truncatechars:150 }}</p>
+            {% else%}
+                <p class="card-text">No description provided.</p>
+            {% endif %}
+
+            <!-- SHARE BUTTON -->
+            <div class="d-flex align-items-center gap-2 mb-3">
+                {% url 'recipe_detail' recipe.id as the_recipe.url %}
+                <button class="btn btn-sm btn-outline-primary rounded-circle d-flex align-items-center justify-content-center"
+                        style="width: 32px; height: 32px; background: transparent !important; color: #0d6efd !important;"
+                        onclick="shareRecipe('{{ recipe.title|escapejs }}', '{{ the_recipe_url }}')"
+                        data-bs-toggle="tooltip"
+                        title="Share Recipe">
+                    <i class="bi bi-share" style="font-size: 0.85rem; color: #0d6efd !important;"></i>
+                </button>
+                <!-- COMMENT BUTTON -->
+                <a href="{% url 'recipe_detail' recipe_id=recipe.id %}#comment-section"
+                        class="btn btn-sm btn-outline-primary rounded-circle d-flex align-items-center justify-content-center"
+                        style="width: 32px; height: 32px; background: transparent !important; color: #0d6efd !important;"
+                        title="View Comments"
+                        data-bs-toggle="tooltip"
+                        data-bs-placement="top">
+                    <i class="bi bi-chat-dots" style="font-size: 0.85rem;"></i>
+                </a>
+                <!-- LIKE BUTTON -->
+                {% if user.is_authenticated and recipe.user != user %}
+                    {% with is_liked=recipe|user_liked:user %}
+                    <button class="like-btn btn btn-sm btn-outline-danger rounded-circle d-flex align-items-center justify-content-center"
+                            data-recipe-id="{{ recipe.id }}"
+                            data-is-liked="{{ is_liked|yesno:'true,false' }}"
+                            data-bs-toggle="tooltip"
+                            title="{% if is_liked %}Unlike Recipe{% else %}Like Recipe{% endif %}"
+                            style="width: 32px; height: 32px; background: transparent !important; color: #dc3545 !important;">
+                        <i class="bi {% if is_liked %}bi-heart-fill{% else %}bi-heart{% endif %}"
+                        id="like-icon-{{ recipe.id }}"
+                        style="font-size: 0.85rem; color: #dc3545 !important;"></i>
+                    </button>
+                    {% endwith %}
+                {% else %}
+                    <span class="d-inline-block"
+                        data-bs-toggle="tooltip"
+                        tabindex="0"
+                        title="{% if not user.is_authenticated %}Login to like this recipe{% else %}You cannot like your own recipe{% endif %}">
+
+                        <div class="btn btn-sm btn-outline-secondary rounded-circle disabled d-flex align-items-center justify-content-center"
+                            style="width: 32px; height: 32px; opacity: 0.5; background: transparent !important; color: #6c757d !important; pointer-events: none;">
+                            <i class="bi bi-heart" style="font-size: 0.85rem; color: #6c757d !important;"></i>
+                        </div>
+                    </span>
+                {% endif %}
+                <!-- LIKE COUNT -->
+                <small class="text-secondary fw-bold" id="like-count-{{ recipe.id }}">
+                    {{ recipe.likes.count }}
+                </small>
+            </div>
+
+            <!-- VIEW RECIPE BUTTON -->
+            <div class="d-flex justify-content-start align-items-center gap-2">
+                <a href="{% url 'recipe_detail' recipe_id=recipe.id %}" class="btn btn-sm btn-outline-primary">View Recipe</a>
+                <!-- EDIT ICON -->
+                {% if recipe.user == user %}
+                <a href="{% url 'edit_recipe' recipe.id %}"
+                    class="btn btn-sm btn-outline-primary"
+                    data-bs-toggle="tooltip"
+                    title="Edit Recipe">
+                <i class="bi bi-pencil-square"></i>
+                </a>
+                <!-- DELETE ICON -->
+                <span data-bs-toggle="tooltip" title="Delete Recipe">
+                    <button type="button"
+                        class="btn btn-sm btn-outline-danger d-flex align-items-center justify-content-center"
+                        data-bs-target="#deleteModal{{ recipe.id }}"
+                        data-bs-toggle="modal">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </span>
+                <!-- Deletion Modal -->
+                <div class="modal fade" id="deleteModal{{ recipe.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ recipe.id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content rounded-0">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="deleteModalLabel{{ recipe.id }}">Confirm Delete</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                Are you sure you want to delete <strong>"{{ recipe.title }}"</strong>? This action cannot be undone.
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary rounded-0" data-bs-dismiss="modal">Cancel</button>
+                                <form action="{% url 'delete_recipe' recipe.id %}" method="post" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger rounded-0">Delete Recipe</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <input type="hidden" name="exclude" value="{{ recipe.id }}">  <!-- Hidden input for HTMX -->
+    </div>
+    {% endfor %}
+
+    {# --- Pagination / Infinite Scroll Loader Target --- #}
+    {% if next_page_url %}
+    <div id="pagination-footer" class="text-center mt-4 mb-4 text-muted"
+        data-next-page-url="{{ next_page_url }}">
+
+        <div class="spinner-border spinner-border-sm" role="status"></div>
+        <span>Loading more recipes...</span>
+    </div>
+    {% endif %}
+
+{% endif %}

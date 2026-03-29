@@ -1,0 +1,28 @@
+{# templates/cooknook/following.html #}
+{% extends "cooknook/layout.html" %}
+{% load static %}
+{% load tz %}
+
+{% block title %}
+    The Cooko Nook : Following
+{% endblock %}
+
+{% block body %}
+    <h2 class="mb-3">Following page for {{ request.user }}</h2>
+
+    <!-- RECIPES LIST -->
+    <div id="recipe-list-container">
+        {% if page_obj.object_list %}
+            {% include 'cooknook/recipes/_recipe_list_wrapper.html' %}
+        {% else %}
+            <div class="alert alert-info rounded-0">
+                You aren't following anyone yet, or they haven't posted any recipes.
+                <a href="{% url 'index' %}">Explore recipes</a> to find people to follow!
+            </div>
+        {% endif %}
+    </div>
+
+{% endblock %}
+{% block script%}
+    <script src="{% static 'cooknook/index.js' %}"></script>
+{% endblock %}

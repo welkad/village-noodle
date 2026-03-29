@@ -1,0 +1,53 @@
+{# templates/cooknook/add_new.html #}
+{% extends "cooknook/layout.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+
+{% block title %}
+    {% if is_edit %}
+        The Cook Nook : Edit Recipe
+    {% else %}
+        The Cook Nook : Add New
+    {% endif %}
+{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-success text-center shadow-sm p-4">
+                <h4 class="alert-heading">Success!</h4>
+                <p>{{ message }}</p>
+                <hr>
+                <p class="mb-0">Would you like to add another recipe?</p>
+                <div class="mt-3">
+                    <a href="{% url 'add_new' %}" class="btn btn-outline-success px-4 me-2">Yes, I would.</a>
+                    <a href="{% url 'index' %}" class="btn btn-secondary px-4">No, I'm finished.</a>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h4 mb-0">
+                        {% if is_edit %}Edit Your Recipe{% else %}Add New Recipe{% endif %}
+                    </h2>
+                </div>
+                <div class="card-body">
+
+                    {% crispy form %}
+
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block script%}
+    <script src="{% static 'cooknook/index.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,69 @@
+{# templates/cooknook/recipes/_recipe_list_wrapper.html #}
+
+{# --- RECIPE LIST --- #}
+{% if page_obj and page_obj.object_list %}
+    {# --- BADGE UPDATE FOR SUCCESS --- #}
+    <div id="search-count" hx-swap-oob="true">
+        {% if request.resolver_match and request.resolver_match.url_name == 'search' %}
+            <span class="badge bg-secondary rounded-0 mt-3">
+            {{ page_obj.paginator.count }} recipe{{ page_obj.paginator.count|pluralize }} found
+            </span>
+        {% endif %}
+    </div>
+
+    <!-- Recipe List Container -->
+    <div id="recipe-list-container" class="recipe-grid mt-2">
+        {% include "cooknook/recipes/_recipe_items.html" %}
+    </div>
+
+{# --- NO RESULTS / EMPTY STATES --- #}
+{% else %}
+    {# --- HIDE/CLEAR BADGE --- #}
+    <div id="search-count" hx-swap-oob="true"></div>
+
+    <div class="col-12 text-center py-2">
+    {% with url_name=request.resolver_match.url_name %}
+        <!-- No search results or NEW search -->
+        {% if url_name == 'search' %}
+        <div class="welcome-search text-center p-5">
+            <i class="bi bi-search"
+                style="font-size: 3rem; color: #dee2e6;"></i>
+            {% if has_search_criteria %}
+                <h3 class="mt-3">No recipes found</h3>
+                <p class="text-muted">We couldn't find any matches for your current filters.</p>
+                <a href="{% url 'search' %}"
+                class="btn btn-outline-primary btn-sm mt-2">
+                    Reset Search
+                </a>
+            {% else %}
+                <h3 class="mt-3">Ready to cook?</h3>
+                <p class="text-muted">
+                    Enter a keyword or use the filters above.
+                </p>
+            {% endif %}
+        </div>
+        <!-- No recipe results for User Profile Page -->
+        {% elif url_name == 'profile' %}
+            <p class="text-muted">
+                {% if profile_owner and request.user == profile_owner %}
+                    You haven't posted any recipes yet!
+                {% else %}
+                    {{ profile_owner.username }} hasn't posted any recipes yet.
+                {% endif %}
+            </p>
+        <!-- Fallback for Home Page feed -->
+        {% else %}
+            {% if user.is_authenticated %}
+            <div class="alert alert-light border rounded-0">
+                <p class="text-muted">No recipes found. Be the first to share one!</p>
+                <a href="{% url 'add_new' %}" class="btn btn-primary rounded-0">Add Recipe</a>
+            {% else %}
+            <p class="text-muted">
+                No recipes available to show right now.
+            </p>
+            {% endif %}
+        {% endif %}
+    {% endwith %}
+    </div>
+{% endif %}
+

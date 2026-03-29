@@ -1,0 +1,42 @@
+{# templates/cooknook/register.html #}
+{% extends "cooknook/layout.html" %}
+{% load static %}
+
+{% block title %}
+    The Cook Nook : Register
+{% endblock %}
+
+{% block body %}
+<body class="auth-page">
+    <h2 class="mb-3">Register</h2>
+
+    {% if message %}
+        <div class="mb-1">{{ message }}</div>
+    {% endif %}
+
+    <div class="col-md-3 mb-3 custom-width">
+        <form action="{% url 'register' %}" method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <input class="form-control" autofocus type="text" name="username" placeholder="Username" autocomplete="off" required>
+            </div>
+            <div class="mb-3">
+                <input class="form-control" type="email" name="email" placeholder="Email Address" required>
+            </div>
+            <div class="mb-3">
+                <input class="form-control" type="password" name="password" placeholder="Password" autocomplete="off" required>
+            </div>
+            <div class="mb-3">
+                <input class="form-control" type="password" name="confirmation" placeholder="Confirm Password" autocomplete="off" required>
+            </div>
+            <input class="btn btn-primary" type="submit" value="Register">
+        </form>
+    </div>
+
+    Already have an account? <a href="{% url 'login' %}">Log In here.</a>
+</body>
+{% endblock %}
+
+{% block script %}
+    <script src="{% static 'cooknook/index.js' %}"></script>
+{% endblock %}

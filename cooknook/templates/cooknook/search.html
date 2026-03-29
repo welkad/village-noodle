@@ -1,0 +1,85 @@
+{# templates/cooknook/search.html #}
+{% extends "cooknook/layout.html" %}
+{% load static %}
+
+{% block title %}
+    The Cook Nook : Search
+{% endblock %}
+
+{% block body %}
+<div class="tab-content w-100">
+    <div class="tab-pane fade show active" id="search">
+        <h2 class="mb-3">Search Recipes</h2>
+        <!-- SEARCH CRITEREA -->
+        <form id="search-form"
+            hx-get="{% url 'search' %}"
+            hx-target="#search-results-target"
+            hx-trigger="keyup delay:500ms, change, search"
+            hx-include="#search-form"
+            class="bg-light p-4 rounded shadow-sm">
+
+        <!-- Text Input Search -->
+        <div class="input-group mb-3">
+            <input type="search" name="q" class="form-control"
+                placeholder="Search recipes..."
+                value="{{ request.GET.q }}">
+        </div>
+        <!-- Drop-Downs -->
+        <div class="row g-2">
+            <!-- Meal Type -->
+            <div class="col-6 col-md-3">
+                <label class="small fw-bold">Course</label>
+                <select name="course_type" class="form-select">
+                    <option value="">All Courses</option>
+                    {% for val, label in course_choices %}
+                        <option value="{{ val }}" {% if request.GET.course_type == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- Difficulty Level -->
+            <div class="col-6 col-md-3">
+                <label class="small fw-bold">Difficulty</label>
+                <select name="difficulty" class="form-select">
+                    <option value="">Any Difficulty</option>
+                    {% for val, label in difficulty_choices %}
+                        <option value="{{ val }}" {% if request.GET.difficulty == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- Dietary Restrictions -->
+            <div class="col-6 col-md-3">
+                <label class="small fw-bold">Restriction</label>
+                <select name="restriction" class="form-select">
+                    <option value="">None</option>
+                    {% for res in all_restrictions %}
+                        <option value="{{ res.id }}" {% if request.GET.restriction == res.id|stringformat:"s" %}selected{% endif %}>
+                            {{ res.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <!-- Input Field : Maximum Prep Time -->
+            <div class="col-6 col-md-3">
+                <label class="small fw-bold">Max Prep Time</label>
+                <input type="number" name="max_time"
+                    min="0"
+                    class="form-control"
+                    placeholder="Mins"
+                    value="{{ request.GET.max_time }}">
+                </div>
+            </div>
+        </form>
+
+        <!--- SEARCH RESULTS -->
+        <div id="search-count"></div>
+
+        <div id="search-results-target">
+            {% include 'cooknook/recipes/_recipe_list_wrapper.html' %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+{% block script %}
+    <script src="{% static 'cooknook/index.js' %}"></script>
+{% endblock %}

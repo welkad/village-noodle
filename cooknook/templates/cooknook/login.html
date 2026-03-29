@@ -1,0 +1,40 @@
+{# templates/cooknook/login.html #}
+{% extends "cooknook/layout.html" %}
+{% load static %}
+
+{% block title %}
+    The Cook Nook : Login
+{% endblock %}
+
+{% block body %}
+<body class="auth-page">
+    <h2 class="mb-3">Login</h2>
+
+    {% if message %}
+        <div class="mb-1">{{ message }}</div>
+    {% endif %}
+
+    <div class="col-md-3 mb-3 custom-width">
+        <form action="{% url 'login' %}" method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <input autofocus class="form-control" type="text" name="username" placeholder="Username" autocomplete="off">
+            </div>
+
+            <div class="mb-3">
+                <input class="form-control" type="password" name="password" placeholder="Password" autocomplete="off">
+            </div>
+
+            <input class="btn btn-primary" type="submit" value="Login">
+        </form>
+    </div>
+
+    Don't have an account? <a href="{% url 'register' %}">Register here.</a>
+</body>
+{% endblock %}
+
+{% block script %}
+    <script src="{% static 'cooknook/index.js' %}"></script>
+{% endblock %}
+

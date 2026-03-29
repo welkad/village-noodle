@@ -1,0 +1,18 @@
+# Web Framework
+Django==5.2.8
+
+# API Support
+djangorestframework==3.16.1
+django-cors-headers==4.9.0
+
+# Database & Utilities
+sqlparse==0.5.3
+asgiref==3.10.0
+pytz==2025.2
+
+# Image Handling (for Profile pics/Recipe shots)
+pillow==10.4.0
+
+# Forms (if you're using Crispy Forms in Django templates)
+django-crispy-forms==2.5
+crispy-bootstrap5==2025.6
