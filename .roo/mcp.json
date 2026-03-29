@@ -1,0 +1,12 @@
+{
+	"mcpServers": {
+		"village-noodle-files": {
+			"command": "npx",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-filesystem",
+				"/Users/steve/Desktop/Farmboy/REACT-CS50"
+			]
+		}
+	}
+}

@@ -1,14 +1,15 @@
 # cooknook/serializers.py
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from .models import Recipe
+User = get_user_model()
 
 class RecipeSerializer(serializers.ModelSerializer):
-    author = serializers.ReadOnlyField(source='author.username')
+    user = serializers.ReadOnlyField(source='user.username')
     class Meta:
         model = Recipe
-        fields = ['id', 'title', 'description', 'image', 'author']
+        fields = ['id', 'title', 'description', 'image', 'user']
 
 
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):

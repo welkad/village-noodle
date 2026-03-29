@@ -131,7 +131,7 @@ def add_new(request):
 
         if form.is_valid():
             recipe = form.save(commit=False)
-            recipe.user = request.user
+            recipe.author = request.user
             recipe.save()
 
             selected_restriction = form.cleaned_data.get('restrictions')
@@ -154,7 +154,7 @@ def add_new(request):
 @login_required
 def edit_recipe(request, recipe_id):
     recipe = get_object_or_404(Recipe, id=recipe_id)
-    if recipe.user != request.user:
+    if recipe.author != request.user:
         return redirect('index')
 
     # Store the current image path, in case a new image is uploaded
@@ -196,7 +196,7 @@ def edit_recipe(request, recipe_id):
 @require_POST
 def delete_recipe(request, recipe_id):
     recipe = get_object_or_404(Recipe, id=recipe_id)
-    if recipe.user != request.user:
+    if recipe.author != request.user:
         return HttpResponseForbidden()
 
     if recipe.image:
@@ -401,7 +401,7 @@ def toggle_follow(request, username):
 def toggle_like(request, recipe_id):
     recipe = get_object_or_404(Recipe, id=recipe_id)
 
-    if recipe.user == request.user:
+    if recipe.author == request.user:
         return JsonResponse({'status': 'error', 'message': 'Cannot like own recipe.'}, status=400)
 
     like, created = Like.objects.get_or_create(user=request.user, recipe=recipe)

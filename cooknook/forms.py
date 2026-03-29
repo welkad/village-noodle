@@ -96,7 +96,7 @@ class RecipeForm(forms.ModelForm):
 
     class Meta:
         model = Recipe
-        exclude = ('user', 'slug', 'created_on', 'updated_on', 'restrictions')
+        exclude = ('author', 'slug', 'created_on', 'updated_on', 'restrictions')
 
         labels = {
             'prep_time_minutes': 'Prep Time (in minutes)',
