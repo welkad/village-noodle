@@ -44,7 +44,7 @@ export default function Header() {
                     {/* Dark Mode Toggle */}
                     <button
                         onClick={() => setIsDark(!isDark)}
-                        className="p-2 md:p-3 rounded-full transition-colors text-gray-500 dark:text-gray-400
+                        className="rounded-full transition-colors text-gray-500 dark:text-gray-400
                             hover:bg-gray-100 dark:hover:bg-gray-800"
                         aria-label="Toggle Theme"
                     >
