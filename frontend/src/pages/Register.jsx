@@ -4,19 +4,26 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
 
 const Register = () => {
-    const [formData, setFormData] = useState({ username: '', email: '', password: '' });
+    const [formData, setFormData] = useState({ username: '', email: '', password: '', confirmPassword: '' });
     const [error, setError] = useState(null);
     const { registerUser } = useAuth();
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError(null);  // Clear error, if any
+
+        if (formData.password !== formData.confirmPassword) {
+            setError("Passwords do not match! Please try again.");
+            return;
+        }
+
         const result = await registerUser(formData.username, formData.email, formData.password);
 
         if (result.success) {
-            navigate('/login');
+            navigate('/');
         } else {
-            alert(result.message);
+            setError(result.message || "Registration failed. Please try again.");
         }
     };
 
@@ -72,10 +79,11 @@ const Register = () => {
 
             {/* Password */}
             <div>
-                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">Password</label>
+                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                    Password
+                </label>
                 <input
-                    type="password"
-                    required
+                    type="password" required
                     className="
                         w-full px-4 py-3 rounded-xl border transition-all outline-none
                         bg-white border-gray-200 text-gray-900 placeholder:text-gray-400
@@ -83,6 +91,23 @@ const Register = () => {
                         focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
                     placeholder="••••••••"
                     onChange={(e) => setFormData({...formData, password: e.target.value})}
+                />
+            </div>
+
+            {/* Confirm Password */}
+            <div>
+                <label htmlFor="" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                    Confirm Password
+                </label>
+                <input
+                    type="password" required
+                    className="
+                        w-full px-4 py-3 rounded-xl border transition-all outline-none
+                        bg-white border-gray-200 text-gray-900 placeholder:text-gray-400
+                        dark:bg-gray-900 dark:border-gray-800 dark:text-white dark:placeholder:text-gray-500
+                        focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+                    placeholder="••••••••"
+                    onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
                 />
             </div>
 

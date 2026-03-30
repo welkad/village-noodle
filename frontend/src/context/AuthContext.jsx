@@ -45,11 +45,12 @@ export const AuthProvider = ({ children }) => {
         });
 
         if (response.status === 201) {
-            loginUser(username, password); // Automatically login new user
+            await loginUser(username, password); // Automatically login new user
             return { success: true };
         } else {
             const data = await response.json();
-            return { success: false, message: data.username || "Registration failed"};
+            const errorMessage = data.username || data.email || data.detail || "Registration failed";
+            return { success: false, message: errorMessage };
         }
     };
 

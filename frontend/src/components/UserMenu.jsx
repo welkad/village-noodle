@@ -49,7 +49,8 @@ import { LOGOUT_STYLE, NAV_BASE, NAV_HOVER, NAV_ITEM_BASE } from '../utils/style
                 <div
                     className={`
                         absolute w-48 rounded-xl shadow-xl
-                        bg-white dark:bg-gray-900 p-2
+                        bg-white border border-gray-100
+                        dark:bg-gray-800 dark:border-gray-800 p-2
                         ${isMobile
                             ? "bottom-16 right-2"
                             : "left-full ml-3 bottom-0"

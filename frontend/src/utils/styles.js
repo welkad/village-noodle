@@ -18,8 +18,8 @@ export const NAV_BASE = `
 
 // Hover logic :: subtle orange
 export const NAV_HOVER = `
-    hover:bg-nav-hover dark:hover:bg-dark-nav-hover
-    hover:text-nav-link dark:hover:text-dark-nav-link
+    hover:bg-orange-100 dark:hover:bg-gray-800
+    hover:text-brand-orange dark:hover:text-brand-orange
 `;
 
 // NAV_ITEMS
