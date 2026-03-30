@@ -44,17 +44,30 @@ export default function Header() {
                     {/* Dark Mode Toggle */}
                     <button
                         onClick={() => setIsDark(!isDark)}
-                        className="rounded-full transition-colors text-gray-500 dark:text-gray-400
-                            hover:bg-gray-100 dark:hover:bg-gray-800"
+                        className="
+                            p-2 md:p-3 rounded-full transition-all duration-200 outline-none
+                            text-gray-500 dark:text-gray-400
+                            hover:bg-orange-100 dark:hover:bg-gray-800
+                            hover:text-brand-orange dark:hover:text-brand-orange
+                            hover:scale-110 active:scale-95
+                        "
                         aria-label="Toggle Theme"
                     >
-                        {isDark ? <SunIcon /> : <MoonIcon /> }
+                        {isDark 
+                            ? <SunIcon
+                                className="w-5 h-5 transition-transform duration-300 rotate-0 hover:rotate-45"
+                              /> 
+                            : <MoonIcon
+                                className="w-5 h-5 transition-transform duration-300 -rotate-12 hover:rotate-0"
+                              /> 
+                        }
                     </button>
 
-                    {/* Auth Section */}
-                    <div className="hidden md:flex items-center gap-4 border-l ml-2 pl-4
-                            border-gray-200 dark:border-gray-800"
-                    >
+                    {/* Vertical Divider */}
+                    <div className="hidden md:flex items-center gap-4 border-l pl-6
+                        border-gray-200 dark:border-gray-800"
+                    > 
+                        {/* Auth Section */}
                         {!isLoggedIn ? (
                             <>
                                 <Link to="/login"
@@ -71,7 +84,7 @@ export default function Header() {
                                 </Link>
                             </>
                         ) : (
-                            <div className="text-start leading-tight whitespace-nowrap">
+                            <div className="text-start leading-tight whitespace-nowrap mr-2">
                                 <span className="text-[10px] font-bold text-gray-500 uppercase block">
                                     Chef
                                 </span>
@@ -81,7 +94,6 @@ export default function Header() {
                             </div>
                         )}
                     </div>
-
                 </div>
             </div>
         </header>
