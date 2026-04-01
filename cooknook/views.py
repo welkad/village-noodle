@@ -16,9 +16,25 @@ import random, os
 from django.core.paginator import Paginator
 from rest_framework import generics, permissions
 from rest_framework.response import Response
-from rest_framework.decorators import api_view
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .serializers import RecipeSerializer, MyTokenObtainPairSerializer, RegisterSerializer
+from .serializers import RecipeSerializer, MyTokenObtainPairSerializer, RegisterSerializer, UserProfileSerializer
+
+
+@api_view(['GET'])
+@permission_classes([permissions.IsAuthenticatedOrReadOnly])
+def profile_api_view(request, username):
+    profile_owner = get_object_or_404(User, username=username)
+
+    from django.db.models import Count
+    user_data = User.objects.filter(pk=profile_owner.pk).annotate(
+        recipes_count=Count('recipes', distinct=True),
+        followers_count=Count('followers', distinct=True),
+        following_count=Count('following', distinct=True)
+    ).first()
+
+    serializer = UserProfileSerializer(user_data, context={'request': request})
+    return Response(serializer.data)
 
 
 class RecipeList(generics.ListCreateAPIView):
