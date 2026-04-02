@@ -1,13 +1,14 @@
 // frontend/src/components/UserMenu.jsx (new and refactored)
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { UserIcon, NavButton } from './NavHelpers';
 import { LOGOUT_STYLE, NAV_BASE, NAV_HOVER, NAV_ITEM_BASE } from '../utils/styles';
 
  export default function UserMenu({ isMobile = false }) {
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);    
     const { user, logoutUser } = useAuth();
+    const navigate = useNavigate();
     const menuRef = useRef(null);
 
     const location = useLocation();  // Check if profile is active
@@ -76,7 +77,7 @@ import { LOGOUT_STYLE, NAV_BASE, NAV_HOVER, NAV_ITEM_BASE } from '../utils/style
 
                     {/* Logout Button */}
                     <button
-                        onClick={() => { logoutUser(); setIsMenuOpen(false); }}
+                        onClick={() => { logoutUser(); setIsMenuOpen(false); navigate('/'); }}
                         className={`
                             ${LOGOUT_STYLE}
                             mt-1
