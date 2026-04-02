@@ -64,14 +64,15 @@ import { LOGOUT_STYLE, NAV_BASE, NAV_HOVER, NAV_ITEM_BASE } from '../utils/style
                         </p>
                     </div>
 
-                    {/* My Profile Link */}
-                    <Link to="/profile"
+                    {/* My Profile Link */}                    
+                    <Link to={`/profile/${user.username}`}
                         onClick={() => setIsMenuOpen(false)}
                         className={`${NAV_BASE} ${NAV_HOVER} p-3 text-sm font-bold`}
                     >
                         <UserIcon className="w-5 h-5" />
                         My Profile
                     </Link>
+                    
 
                     {/* Logout Button */}
                     <button

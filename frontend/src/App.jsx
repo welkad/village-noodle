@@ -1,3 +1,4 @@
+// frontend/src/App.jsx
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { useRecipes } from './hooks/useRecipes';
 import { useSidebar } from './hooks/useSidebar';
@@ -33,7 +34,7 @@ function App() {
           {/* Register Route */}
           <Route path="/register" element={<Register />}/>
           {/* Profile Page */}
-          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/profile/:username" element={<ProfilePage />} />
           {/* Catch all */}
           <Route path="*" element={<NotFoundPage />}/>
         </Routes>

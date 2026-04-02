@@ -17,6 +17,8 @@ export default function ProfilePage() {
     const isOwnProfile = user?.username === username;
 
     useEffect(() => {
+        if (!username || username == 'undefined') return;
+        
         const fetchProfile = async () => {
             try {
                 const response = await fetch(`${import.meta.env.VITE_API_URL}/api/profile/${username}/`, {
