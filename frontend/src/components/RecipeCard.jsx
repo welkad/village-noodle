@@ -52,9 +52,13 @@ export default function RecipeCard ({ recipe, onDelete }) {
                 </div>
                 {/* CHEF */}
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-                    Posted by <span className="font-semibold text-brand-orange uppercase
-                        tracking-wider">{recipe.user}</span>
-                        <span className="mx-1">•</span>
+                    Posted by
+                    <Link to={`/profile/${recipe.user}`}
+                        className="font-semibold text-brand-orange uppercase
+                            hover:underline tracking-wider ml-1">
+                        {recipe.user}
+                    </Link>
+                    <span className="mx-1">•</span>
                     {formattedDate}
                 </p>
                 {/* DESCRIPTION */}
@@ -90,12 +94,6 @@ export default function RecipeCard ({ recipe, onDelete }) {
 
                     {/* FOOTER BUTTONS */}
                     <div className="flex items-center gap-2">
-                        <Link to={`/recipe/${recipe.id}`}
-                            className="text-sm font-bold text-brand-orange
-                                hover:translate-x-1 transition-transform">
-                            View Recipe →
-                        </Link>
-
                         {isOwner && (
                             <>
                                 <Link to={`/edit-recipe/${recipe.id}`}
@@ -108,7 +106,12 @@ export default function RecipeCard ({ recipe, onDelete }) {
                                     <TrashIcon className="w-5 h-5" />
                                 </button>
                             </>
-                        )}                        
+                        )}
+                        <Link to={`/recipe/${recipe.id}`}
+                            className="text-sm font-bold text-brand-orange
+                                hover:translate-x-1 transition-transform">
+                            View Recipe →
+                        </Link>
                     </div>
                 </div>
             </div>
