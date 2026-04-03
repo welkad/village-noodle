@@ -1,6 +1,5 @@
 // frontend/src/components/RecipeCard.jsx
 
-
 export default function RecipeCard ({ recipe }) {
     return (
         <div
@@ -27,7 +26,7 @@ export default function RecipeCard ({ recipe }) {
                 <h2 className="text-2xl font-bold text-gray-800 mb-2 truncate" title={recipe.title}>
                 {recipe.title}
                 </h2>
-                <p className="text-gray-600 text-base line-clamp-3 mb-4 flex-grow">
+                <p className="text-gray-600 text-base line-clamp-3 mb-4 grow">
                 {recipe.description}
                 </p>
                 <div className="mt-auto pt-4 border-t border-gray-100 flex items-center text-sm font-semibold text-orange-600">
