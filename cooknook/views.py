@@ -39,6 +39,15 @@ def profile_api_view(request, username):
     return Response(serializer.data)
 
 
+@api_view(['GET'])
+@permission_classes([permissions.IsAuthenticatedOrReadOnly])
+def recipe_detail_view(request, pk):
+    recipe = get_object_or_404(Recipe, pk=pk)
+
+    serializer = RecipeSerializer(recipe, context={'request': request})
+    return Response(serializer.data)
+
+
 class RecipeList(generics.ListCreateAPIView):
     queryset = Recipe.objects.all()
     serializer_class = RecipeSerializer

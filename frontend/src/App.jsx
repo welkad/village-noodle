@@ -4,6 +4,7 @@ import { useRecipes } from './hooks/useRecipes';
 import { useSidebar } from './hooks/useSidebar';
 import MainLayout from './layouts/MainLayout';
 import HomePage from './pages/HomePage';
+import RecipeDetailPage from './pages/RecipeDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
 import Register from './pages/Register';
@@ -35,6 +36,8 @@ function App() {
           <Route path="/register" element={<Register />}/>
           {/* Profile Page */}
           <Route path="/profile/:username" element={<ProfilePage />} />
+          {/* Recipe Detail Page */}
+          <Route path="/recipe/:id" element={<RecipeDetailPage />} />
           {/* Catch all */}
           <Route path="*" element={<NotFoundPage />}/>
         </Routes>

@@ -46,7 +46,9 @@ export default function RecipeCard ({ recipe, onDelete }) {
                 <div className="flex justify-between items-start mb-2">
                     <h2 className="text-xl font-bold truncate flex-1
                         text-gray-800 dark:text-white">
-                        {recipe.title}
+                        <Link to={`/recipe/${recipe.id}`}>
+                            {recipe.title}
+                        </Link>
                     </h2>
                 </div>
                 {/* CHEF */}
