@@ -1,14 +1,22 @@
 // frontend/src/components/recipe-detail/IngredientsInstructions.jsx
 
 export default function IngredientsInstructions({ ingredients, instructions }) {
+    if (!ingredients || !instructions) {
+        return <div className="text-gray-500 italic">Preparing ingredients...</div>
+    }
+
+    const ingredientList = typeof ingredients === 'string'
+        ? ingredients.split('\n')
+        : [];
+
     return (
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 border-t
             border-gray-100 dark:border-gray-800 pt-8">
-            {/* Ingredients */}
+            {/* Ingredients Column */}
             <div className="md:col-span-5">
                 <h3 className="text-xl font-bold mb-4 flex items-center 
                     gap-2 dark:text-white">
-                    <span className="text-brand-orange">■</span> Ingredients
+                    <span className="text-brand-orange">■</span>🛒 Ingredients
                 </h3>
                 <ul className="space-y-3">
                     {ingredients.split('\n').map((line, i) => line.trim() && (
@@ -23,11 +31,11 @@ export default function IngredientsInstructions({ ingredients, instructions }) {
                 </ul>
             </div>
 
-            {/* Instructions */}
+            {/* Instructions Column */}
             <div className="md:col-span-7">
                 <h3 className="text-xl font-bold mb-4 flex items-center gap-2
                     dark:text-white">
-                    <span className="text-brand-orange">■</span> Instructions                    
+                    <span className="text-brand-orange">■</span>🍳 Method                    
                 </h3>
                 <ol className="space-y-6">
                     {instructions.split('\n').map((step, i) => step.trim() && (

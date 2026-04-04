@@ -38,7 +38,7 @@ export default function RecipeDetailPage() {
                     </h1>
                     <p className="text-gray-500 mb-4">
                         Shared by
-                        <span className="font-bold text-brand-orange">{recipe.user}</span>
+                        <span className="font-bold text-brand-orange ml-1">{recipe.user}</span>
                          • {new Date(recipe.created_on).toLocaleDateString()}
                     </p>
                     <blockquote className="italic text-lg text-gray-600 dark:text-gray-400
