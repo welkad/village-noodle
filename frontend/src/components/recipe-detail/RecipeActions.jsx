@@ -16,6 +16,7 @@ export default function RecipeActions ({recipe}) {
                 <button className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700
                     rounded-full transition-colors">
                     <Printer className="w-6 h-6 text-gray-500" />
+                    <span className="text-xs mt-1 text-gray-500">Print</span>
                 </button>
                 {/* Like */}
                 <button className="flex flex-col items-center group">

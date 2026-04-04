@@ -23,6 +23,6 @@ urlpatterns = [
     # API ROUTES
     # path("api/recipes/", views.get_recipes, name="get_recipes"),
     path('api/recipes/', RecipeList.as_view(), name='recipe-list'),
-    path('api/recipes/<int:pk>', RecipeDetail.as_view(), name='recipe-detail'),
+    path('api/recipes/<int:pk>/', RecipeDetail.as_view(), name='recipe-detail'),
     path('api/profile/<str:username>/', views.profile_api_view, name='api_profile'),
 ]

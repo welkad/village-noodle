@@ -16,7 +16,7 @@ export default function IngredientsInstructions({ ingredients, instructions }) {
             <div className="md:col-span-5">
                 <h3 className="text-xl font-bold mb-4 flex items-center 
                     gap-2 dark:text-white">
-                    <span className="text-brand-orange">■</span>🛒 Ingredients
+                    <span className="text-brand-orange">🛒 Ingredients</span>
                 </h3>
                 <ul className="space-y-3">
                     {ingredients.split('\n').map((line, i) => line.trim() && (
@@ -35,7 +35,7 @@ export default function IngredientsInstructions({ ingredients, instructions }) {
             <div className="md:col-span-7">
                 <h3 className="text-xl font-bold mb-4 flex items-center gap-2
                     dark:text-white">
-                    <span className="text-brand-orange">■</span>🍳 Method                    
+                    <span className="text-brand-orange">🍳 Instructions</span>
                 </h3>
                 <ol className="space-y-6">
                     {instructions.split('\n').map((step, i) => step.trim() && (
@@ -47,7 +47,7 @@ export default function IngredientsInstructions({ ingredients, instructions }) {
                                 {i + 1}
                             </span>
                             <p className="text-gray-700 dark:text-gray-300
-                                leading-relaxed pt-1">
+                                leading-relaxed whitespace-pre-line pt-1">
                                 {step}
                             </p>
                         </li>

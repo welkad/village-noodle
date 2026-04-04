@@ -22,7 +22,7 @@ export default function RecipeCard ({ recipe, onDelete }) {
                 border border-gray-200 dark:border-gray-800"
         >
             {/* IMAGE CONTAINER */}
-            <Link to={`/recipe/${recipe.id}`}
+            <Link to={`/recipe/${recipe.id}/`}
                 className="overflow-hidden h-48 w-full bg-gray-200 dark:bg-gray-800
                     flex-none relative"
             >
@@ -46,7 +46,7 @@ export default function RecipeCard ({ recipe, onDelete }) {
                 <div className="flex justify-between items-start mb-2">
                     <h2 className="text-xl font-bold truncate flex-1
                         text-gray-800 dark:text-white">
-                        <Link to={`/recipe/${recipe.id}`}>
+                        <Link to={`/recipe/${recipe.id}/`}>
                             {recipe.title}
                         </Link>
                     </h2>
@@ -78,7 +78,7 @@ export default function RecipeCard ({ recipe, onDelete }) {
                             <ShareIcon className="w-5 h-5" />
                         </button>
                         {/* Comment Link */}
-                        <Link to={`/recipe/${recipe.id}#comment-section`}
+                        <Link to={`/recipe/${recipe.id}/#comment-section`}
                             className="text-gray-400 hover:text-blue-500">
                             <ChatBubbleOvalLeftEllipsisIcon className="w-5 h-5" />
                         </Link>  
@@ -96,7 +96,7 @@ export default function RecipeCard ({ recipe, onDelete }) {
 
                     {/* View Recipe Link */}
                     <div className="flex items-center gap-2">
-                        <Link to={`/recipe/${recipe.id}`}
+                        <Link to={`/recipe/${recipe.id}/`}
                             className="text-sm font-bold text-brand-orange
                                 hover:translate-x-1 transition-transform">
                             View Recipe →

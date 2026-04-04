@@ -2,29 +2,16 @@
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.contrib.auth import get_user_model
-from .models import Recipe, Follower
+from .models import Recipe, Follower, Comment
 User = get_user_model()
 
-class RecipeSerializer(serializers.ModelSerializer):
-    user = serializers.ReadOnlyField(source='user.username')
-    likes_count = serializers.SerializerMethodField()
-    is_liked = serializers.SerializerMethodField()
+
+class CommentSerializer(serializers.ModelSerializer):
+    author = serializers.ReadOnlyField(source='author.username')
 
     class Meta:
-        model = Recipe
-        fields = [
-            'id', 'user', 'title', 'description', 'image',
-            'created_on', 'likes_count', 'is_liked'
-        ]
-
-    def get_likes_count(self, obj):
-        return obj.likes.count()
-    
-    def get_is_liked(self, obj):
-        request = self.context.get('request')
-        if request and request.user.is_authenticated:
-            return obj.likes.filter(id=request.user.id).exists()
-        return False
+        model = Comment
+        fields = ['id', 'author', 'body', 'created_on', 'updated_on', 'active']
 
 
 class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
@@ -35,6 +22,29 @@ class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
         token['username'] = user.username
         return token
 
+
+class RecipeSerializer(serializers.ModelSerializer):
+    user = serializers.ReadOnlyField(source='user.username')
+    likes_count = serializers.SerializerMethodField()
+    is_liked = serializers.SerializerMethodField()
+    comments = CommentSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Recipe
+        fields = [
+            'id', 'user', 'title', 'description', 'image',
+            'created_on', 'likes_count', 'is_liked',
+            'ingredients', 'instructions', 'comments'
+        ]
+
+    def get_likes_count(self, obj):
+        return obj.likes.count()
+    
+    def get_is_liked(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return obj.likes.filter(id=request.user.id).exists()
+        return False
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)

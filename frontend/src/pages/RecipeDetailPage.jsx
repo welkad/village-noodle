@@ -12,10 +12,23 @@ export default function RecipeDetailPage() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch(`${import.meta.env.VITE_API_URL}/api/recipes/${id}`)
-            .then(res => res.json())
+        const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+        setLoading(true);
+
+        fetch(`${baseUrl}/api/recipes/${id}/`)
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error(`Server responded with ${res.status}`);
+                }
+                return res.json();
+            })
             .then(data => {
+                console.log("SUCCESS! Data received:", data);
                 setRecipe(data);
+                setLoading(false);
+            })
+            .catch(err => {
+                console.error("FETCH FAILED:", err);
                 setLoading(false);
             });
     }, [id]);
