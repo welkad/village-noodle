@@ -27,11 +27,16 @@ export default function RecipeCard ({ recipe, onDelete }) {
                     flex-none relative"
             >
                 <img
-                    src={recipe.image || '/media/recipe_images/no_image_available.png'}
+                    src={recipe.image || '/no_image_available.png'}
                     alt={recipe.title}
                     loading="lazy"
-                    className="w-full h-full object-cover transition-transform
-                        duration-500 group-hover:scale-105"
+                    className={`w-full h-full transition-transform duration-500 group-hover:scale-105
+                        ${recipe.image ? 'object-cover' : 'object-contain bg-gray-100 dark:bg-gray-800'}
+                    `}
+                    onError={(e) => {
+                        e.target.src = '/no_image_available.png';
+                        e.target.className = "w-full h-full object-contain bg-gray-50 dark:bg-gray-800";
+                    }}
                 />
             </Link>
 
