@@ -43,12 +43,6 @@ export default function RecipeCard ({ recipe, onDelete }) {
                         text-gray-800 dark:text-white">
                         {recipe.title}
                     </h2>
-                    {/* Like Count Badge */}
-                    <div className="flex items-center gap-1 text-gray-500 text-sm 
-                        font-bold ml-2">
-                        <span>{recipe.likes_count || 0}</span>
-                        <HeartIconSolid className="w-4 h-4 text-red-500" />
-                    </div>
                 </div>
                 {/* CHEF */}
                 <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">
@@ -90,6 +84,7 @@ export default function RecipeCard ({ recipe, onDelete }) {
                                 : <HeartIcon className="w-5 h-5" />
                             }
                         </button>
+                        <span className='text-sm text-gray-500'>{recipe.likes_count || ''}</span>
                     </div>
 
                     {/* View Recipe Link */}

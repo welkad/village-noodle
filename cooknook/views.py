@@ -24,14 +24,16 @@ from .serializers import RecipeSerializer, MyTokenObtainPairSerializer, Register
 @api_view(['GET'])
 @permission_classes([permissions.IsAuthenticatedOrReadOnly])
 def profile_api_view(request, username):
-    profile_owner = get_object_or_404(User, username=username)
-
     from django.db.models import Count
-    user_data = User.objects.filter(pk=profile_owner.pk).annotate(
+    
+    user_data = User.objects.filter(username=username).annotate(
         recipes_count=Count('recipes', distinct=True),
         followers_count=Count('followers', distinct=True),
         following_count=Count('following', distinct=True)
-    ).first()
+    ).prefetch_related('recipes').first()
+
+    if not user_data:
+        return Response({"error": "Chef not found"}, status=404)
 
     serializer = UserProfileSerializer(user_data, context={'request': request})
     return Response(serializer.data)

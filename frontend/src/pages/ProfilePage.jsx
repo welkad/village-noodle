@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import RecipeCard from '../components/RecipeCard';
 import { ArrowLeftIcon, PlusIcon } from '@heroicons/react/24/outline';
+import { getHeaders } from '../utils/api';
 
 export default function ProfilePage() {
     const { username } = useParams();
@@ -21,11 +22,9 @@ export default function ProfilePage() {
         
         const fetchProfile = async () => {
             try {
-                const response = await fetch(`${import.meta.env.VITE_API_URL}/api/profile/${username}/`, {
-                    headers: {
-                        'Authorization': `Bearer ${authTokens?.access}`
-                    }
-                });
+                const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+                const response = await fetch(`${baseUrl}/api/profile/${username}/`, 
+                    { headers: getHeaders(authTokens) });
 
                 if (!response.ok) {
                     throw new Error("Profile not found");
@@ -40,7 +39,7 @@ export default function ProfilePage() {
             }
         };
         fetchProfile();
-    }, [username, authTokens?.access]);
+    }, [username, authTokens]);
 
     if (loading) return <div className="p-8 text-center">Loading Chef Profile...</div>;
 

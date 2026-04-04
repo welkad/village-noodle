@@ -95,4 +95,4 @@ export const useRecipes = () => {
     }, [loading, hasMore, page]);
 
     return { recipes, loading, hasMore, loaderRef };
-};
+}

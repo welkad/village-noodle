@@ -60,7 +60,7 @@ export const LOGOUT_STYLE = `
 
 export const DROPDOWN_MENU = `
     absolute z-50 p-2 w-48 rounded-xl shadow-2xl border
-    bg-white dark:bg-gray-950
+    bg-white dark:bg-gray-900
     border-gray-200 dark:border-gray-800
     animate-in fade-in slide-in-from-bottom-2 duration-200
 `;
@@ -82,15 +82,17 @@ export const TOOLTIP_ARROW = `
 `;
 
 export const TOOLTIP_BOX = `
-    hidden md:group-hover:flex
+    invisible flex opacity-0
+    md:group-hover/item:visible
+    md:group-hover/item:opacity-100
     md:group-data-[expanded=true]/sidebar:hidden
-    absolute left-full ml-4 z-50
-    invisible group-hover:visible opacity-0 group-hover:opacity-100
-    transition-all duration-200 pointer-events-none
+    transition-opacity duration-150
+    absolute left-full ml-4 z-50   
+    pointer-events-none
 `;
 
 export const TOOLTIP_STYLE = `
-    relative px-3 py-2 rounded-md shadow-2xl border whitespace-nowrap
+    px-3 py-2 rounded-md shadow-2xl border whitespace-nowrap
     bg-tooltip-bg dark:bg-dark-nav-hover
     text-white text-xs font-bold
     border-transparent dark:border-gray-700
